@@ -44,9 +44,9 @@ enum Displays {
     }
 
     /// The display a window is on: the one holding most of it, or the closest one for a
-    /// window that has ended up outside all of them.
-    static func containing(_ frame: CGRect) -> Display? {
-        let displays = all
+    /// window that has ended up outside all of them. `displays` is for whoever isn't on the
+    /// main thread, where `all` has to be asked: a list taken there earlier.
+    static func containing(_ frame: CGRect, among displays: [Display] = all) -> Display? {
         func overlap(_ display: Display) -> CGFloat {
             let common = display.bounds.intersection(frame)
             return common.isNull ? 0 : common.width * common.height

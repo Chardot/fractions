@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var settingsWindow = SettingsWindow(
         settings: settings, shortcuts: shortcuts, recorder: recorder, hotKeys: hotKeys, login: login, access: access)
     private var statusMenu: StatusMenu?
+    private var mcpSocket: MCPSocket?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = Self.mainMenu()
@@ -35,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusMenu?.refreshIcon()
         }
         registerHotKeys()
+        listenForMCP()
 
         // The icon follows the display of the window in front.
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -54,6 +56,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(true, forKey: launched)
             settingsWindow.show()
         }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        mcpSocket?.close()
+    }
+
+    /// Lets Fractions' MCP server — and through it, an AI agent the user is working with —
+    /// ask which windows there are and have one placed: see `MCPTools` for what it can ask.
+    private func listenForMCP() {
+        guard let identifier = Bundle.main.bundleIdentifier else { return }
+        let tools = MCPTools(settings: settings, manager: manager)
+        let socket = MCPSocket(path: MCPChannel.socketPath(forBundle: identifier)) { question in
+            tools.answer(question)
+        }
+        socket.open()
+        mcpSocket = socket
     }
 
     /// Opening the app again while it's running (from Finder, Spotlight) shows its settings:

@@ -92,6 +92,32 @@ enum Geometry {
         return left...right
     }
 
+    /// The columns a window takes, in the fewest equal columns (1…6) that have both its
+    /// edges on a boundary: a left half reads as column 1 of 2, not as columns 1–2 of 4.
+    /// Nil for a window placed freely.
+    static func alignedSpan(of frame: CGRect, in area: CGRect) -> Span? {
+        for count in 1...maximumColumns {
+            func boundary(near x: CGFloat) -> Int? {
+                (0...count).first { abs(edge($0, of: count, from: area.minX, length: area.width) - x) <= tolerance }
+            }
+            if let first = boundary(near: frame.minX), let end = boundary(near: frame.maxX), end > first {
+                return Span(first, end - 1, of: count)
+            }
+        }
+        return nil
+    }
+
+    /// Whether a window takes the whole height, the top half or the bottom half. Nil if
+    /// none of them.
+    static func alignedBand(of frame: CGRect, in area: CGRect) -> Band? {
+        func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) <= tolerance }
+        for band in [Band.full, .top, .bottom] {
+            let rows = self.rows(band, in: area)
+            if near(frame.minY, rows.lowerBound), near(frame.maxY, rows.upperBound) { return band }
+        }
+        return nil
+    }
+
     /// Whether a window takes the top half, the bottom half, or neither.
     static func band(of frame: CGRect, in area: CGRect) -> Band {
         func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) <= tolerance }

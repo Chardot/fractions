@@ -384,6 +384,7 @@ final class Harness: NSObject, NSApplicationDelegate {
         case "menu": dumpMenu()
         case "render": render()
         case "settings": settingsWindowShots()
+        case "mcp": mcpTests()
         case "front":
             // Read only: what the shortcuts would act on right now.
             let window = AXWindow.focused()
@@ -392,7 +393,7 @@ final class Harness: NSObject, NSApplicationDelegate {
             print("focused window:", window?.frame.map { "\($0)" } ?? "none", "| full screen:", window?.isFullScreen ?? false)
             print("lands on:", manager.destination(for: window?.frame)?.name ?? "-")
             exit(0)
-        default: print("usage: harness move <target> | hotkey | front | menu | render <folder> [--customized] | settings <folder>"); exit(64)
+        default: print("usage: harness move <target> | hotkey | front | menu | render <folder> [--customized] | settings <folder> | mcp <target> <fractions-mcp>"); exit(64)
         }
     }
 }

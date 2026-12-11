@@ -92,6 +92,42 @@ final class GeometryTests: XCTestCase {
         XCTAssertEqual(Geometry.alignedExtent(of: laptop, in: laptop), 0...1728)
     }
 
+    func testAlignedSpanUsesTheFewestColumns() {
+        for area in [wide, laptop] {
+            XCTAssertEqual(Geometry.alignedSpan(of: Geometry.frame(.column(0, of: 2), in: area), in: area), .column(0, of: 2))
+            XCTAssertEqual(Geometry.alignedSpan(of: Geometry.frame(Span(2, 3, of: 4), in: area), in: area), .column(1, of: 2))
+            XCTAssertEqual(Geometry.alignedSpan(of: Geometry.frame(Span(1, 2, of: 4), in: area), in: area), Span(1, 2, of: 4))
+            XCTAssertEqual(Geometry.alignedSpan(of: Geometry.frame(Span(0, 3, of: 6), in: area), in: area), Span(0, 1, of: 3))
+            XCTAssertEqual(Geometry.alignedSpan(of: Geometry.frame(Span(1, 2, of: 5), in: area), in: area), Span(1, 2, of: 5))
+            XCTAssertEqual(Geometry.alignedSpan(of: area, in: area), .whole)
+            // Every placement reads back as itself, or as the same place in fewer columns.
+            for count in 1...Geometry.maximumColumns {
+                for first in 0..<count {
+                    for last in first..<count {
+                        let frame = Geometry.frame(Span(first, last, of: count), in: area)
+                        guard let read = Geometry.alignedSpan(of: frame, in: area) else {
+                            XCTFail("\(first)–\(last) of \(count) doesn't read back")
+                            continue
+                        }
+                        XCTAssertLessThanOrEqual(read.count, count)
+                        XCTAssertEqual(Geometry.frame(read, in: area), frame)
+                    }
+                }
+            }
+        }
+        XCTAssertNil(Geometry.alignedSpan(of: CGRect(x: -1500, y: -1300, width: 900, height: 700), in: wide))
+        XCTAssertNil(Geometry.alignedSpan(of: CGRect(x: 100, y: 100, width: 700, height: 500), in: laptop))
+    }
+
+    func testAlignedBand() {
+        for area in [wide, laptop] {
+            XCTAssertEqual(Geometry.alignedBand(of: Geometry.frame(.column(0, of: 3), in: area), in: area), .full)
+            XCTAssertEqual(Geometry.alignedBand(of: Geometry.frame(.column(0, of: 3), .top, in: area), in: area), .top)
+            XCTAssertEqual(Geometry.alignedBand(of: Geometry.frame(.column(0, of: 3), .bottom, in: area), in: area), .bottom)
+            XCTAssertNil(Geometry.alignedBand(of: area.insetBy(dx: 200, dy: 200), in: area))
+        }
+    }
+
     func testBand() {
         for area in [wide, laptop] {
             XCTAssertEqual(Geometry.band(of: Geometry.frame(.column(0, of: 3), .top, in: area), in: area), .top)

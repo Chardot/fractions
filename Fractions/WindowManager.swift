@@ -111,6 +111,18 @@ final class WindowManager {
         onChange?()
     }
 
+    /// Puts `window` in `span` of `display`, cut to `band`, whatever number of columns the
+    /// display is set to: what an agent asks for through MCP. Returns where it ended up.
+    @discardableResult
+    func place(_ window: AXWindow, in span: Span, _ band: Band, on display: Display) -> CGRect? {
+        guard let frame = window.frame else { return nil }
+        let result = window.setFrame(
+            Geometry.frame(span, band, in: display.area), keepingInside: display.area,
+            changingDisplay: Displays.containing(frame) != display)
+        onChange?()
+        return result
+    }
+
     /// A column the display doesn't have: say so, and show how many it does.
     private func refuse(_ count: Int, on display: Display) {
         beep()

@@ -38,6 +38,39 @@ By default a window stays on the display it is on. In the menu (or Settings › 
 **Place Windows On** picks one display instead: every shortcut then sends the window in
 front there, wherever it is.
 
+## From an AI agent (MCP)
+
+Fractions has an [MCP](https://modelcontextprotocol.io) server inside it, so an AI agent
+can place windows when you ask it to: "put Safari on the left half", "this window in the
+middle third", "Xcode on the big display, two thirds wide". The server is a program in the
+app, which an agent starts by its path:
+
+```
+/Applications/Fractions.app/Contents/MacOS/fractions-mcp
+```
+
+For Claude Code:
+
+```sh
+claude mcp add --scope user fractions -- /Applications/Fractions.app/Contents/MacOS/fractions-mcp
+```
+
+Any other agent takes that path as the command of a stdio MCP server. It offers two tools:
+
+| Tool | What it does |
+| --- | --- |
+| `list_windows` | Says which windows are open, where each one is, and which displays are connected |
+| `place_window` | Puts a window in one or more of 1 to 6 equal columns of a display, at full height or in its top or bottom half |
+
+`place_window` acts on the window in front unless it's told another, by its number from
+`list_windows` or by its app and title. It moves and resizes that one window and does
+nothing else: the window isn't brought to the front, and your settings stay as they are.
+Left unsaid, the display is the one your shortcuts would use, and the columns are the
+ones you have that display divided into.
+
+Fractions has to be running: the server passes each call on to the app, which is what has
+the permission to move windows.
+
 ## Permission
 
 Fractions moves other apps' windows through the accessibility API, so macOS asks for it
@@ -61,5 +94,6 @@ xcodebuild -project Fractions.xcodeproj -scheme Fractions test
 ```
 
 `Harness/run.sh` checks the rest against the real system: it moves transparent windows
-of its own across every connected display and presses a global shortcut. It needs the
-Accessibility permission for the terminal it runs in.
+of its own across every connected display and presses a global shortcut. `Harness/run.sh
+mcp` places those windows through the MCP server, as an agent would. Both need the
+Accessibility permission for the terminal they run in.

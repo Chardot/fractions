@@ -11,6 +11,16 @@ targets:
     platform: macOS
     sources:
       - path: Fractions
+      - path: Shared
+    # The MCP server goes inside the app, next to its executable: an AI agent is given that
+    # path to start it, and from there it finds the app it belongs to.
+    dependencies:
+      - target: fractions-mcp
+        embed: true
+        link: false
+        codeSign: true
+        copy:
+          destination: executables
     info:
       path: Fractions/Info.plist
       properties:
@@ -39,6 +49,25 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: NO
         ENABLE_USER_SCRIPT_SANDBOXING: YES
+        DEAD_CODE_STRIPPING: YES
+
+  # Fractions' MCP server: what lets an AI agent place windows. A command-line program that
+  # speaks MCP over stdin/stdout and asks the running app.
+  fractions-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - path: FractionsMCP
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: fractions-mcp
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        SKIP_INSTALL: YES
         DEAD_CODE_STRIPPING: YES
 
   # The arithmetic of where windows go, tested without launching the app.

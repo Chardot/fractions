@@ -25,9 +25,9 @@ struct AXWindow {
     }
 
     /// Every window of an app, front to back.
-    static func all(in pid: pid_t) -> [AXWindow] {
+    static func all(in pid: pid_t, timeout: Float = 1) -> [AXWindow] {
         let application = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(application, 1)
+        AXUIElementSetMessagingTimeout(application, timeout)
         guard let windows = application.value(kAXWindowsAttribute) as? [AXUIElement] else { return [] }
         return windows.map { AXWindow(element: $0, application: application) }
     }
@@ -41,6 +41,32 @@ struct AXWindow {
 
     var isFullScreen: Bool {
         element.bool("AXFullScreen") ?? false
+    }
+
+    var isMinimized: Bool {
+        element.bool(kAXMinimizedAttribute) ?? false
+    }
+
+    var title: String {
+        element.value(kAXTitleAttribute) as? String ?? ""
+    }
+
+    /// What kind of window it says it is: `AXStandardWindow` for a window in the everyday
+    /// sense, `AXDialog` for a dialog or a settings window; palettes, panels and the pieces
+    /// of the system's own interface say other things, or nothing.
+    var subrole: String? {
+        element.value(kAXSubroleAttribute) as? String
+    }
+
+    /// The window server's number for the window: the one name it has that stays the same
+    /// while it's open. Nil if it can't be had.
+    var number: CGWindowID? {
+        var number: CGWindowID = 0
+        return _AXUIElementGetWindow(element, &number) == .success && number != 0 ? number : nil
+    }
+
+    func isSame(as other: AXWindow) -> Bool {
+        CFEqual(element, other.element)
     }
 
     /// Moves and resizes the window to `target`, and returns where it ended up. A window
@@ -97,6 +123,12 @@ struct AXWindow {
         }
     }
 }
+
+/// From an accessibility element to the window server's number for its window. Not in the
+/// headers, but there's no other way to tell two windows of an app apart for good, and
+/// every window manager relies on it.
+@_silgen_name("_AXUIElementGetWindow")
+private func _AXUIElementGetWindow(_ element: AXUIElement, _ number: UnsafeMutablePointer<CGWindowID>) -> AXError
 
 private extension AXUIElement {
     func value(_ attribute: String) -> CFTypeRef? {

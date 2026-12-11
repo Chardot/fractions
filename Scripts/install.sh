@@ -22,12 +22,13 @@ xcodebuild -project Fractions.xcodeproj -scheme Fractions -configuration Release
     -derivedDataPath "$BUILD_DIR" build -quiet
 
 IDENTITY="${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Apple Development/ { print $2; exit }')}"
-if [ -n "$IDENTITY" ]; then
-    codesign --force --sign "$IDENTITY" "$APP"
-else
+if [ -z "$IDENTITY" ]; then
     echo "No development certificate found: signing ad hoc." >&2
-    codesign --force --sign - "$APP"
+    IDENTITY=-
 fi
+# From the inside out: the MCP server that goes in the app, then the app around it.
+codesign --force --sign "$IDENTITY" --identifier com.sebastian.Fractions.mcp "$APP/Contents/MacOS/fractions-mcp"
+codesign --force --sign "$IDENTITY" "$APP"
 
 # xcodebuild tells Launch Services about what it builds; forget that copy.
 "$LSREGISTER" -u "$APP" 2>/dev/null || true
