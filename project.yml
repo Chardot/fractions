@@ -1,0 +1,69 @@
+name: Fractions
+
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  Fractions:
+    type: application
+    platform: macOS
+    sources:
+      - path: Fractions
+    info:
+      path: Fractions/Info.plist
+      properties:
+        CFBundleDisplayName: Fractions
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        NSHighResolutionCapable: true
+        NSPrincipalClass: NSApplication
+        # Lives in the menu bar only: no Dock icon, no app menu.
+        LSUIElement: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sebastian.Fractions
+        PRODUCT_NAME: Fractions
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Not sandboxed: moving other apps' windows goes through the accessibility API,
+        # which a sandboxed app can't use. Scripts/install.sh signs the build again with a
+        # development certificate, so the Accessibility permission survives a rebuild.
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        DEAD_CODE_STRIPPING: YES
+
+  # The arithmetic of where windows go, tested without launching the app.
+  FractionsTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests
+      - path: Fractions/Geometry.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sebastian.FractionsTests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  Fractions:
+    build:
+      targets:
+        Fractions: all
+    run:
+      config: Debug
+    test:
+      targets:
+        - FractionsTests

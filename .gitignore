@@ -1,0 +1,10 @@
+# Build products
+build/
+DerivedData/
+
+# Generated from project.yml by XcodeGen
+Fractions.xcodeproj/
+
+xcuserdata/
+*.xcuserstate
+.DS_Store
