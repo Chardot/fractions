@@ -97,3 +97,9 @@ xcodebuild -project Fractions.xcodeproj -scheme Fractions test
 of its own across every connected display and presses a global shortcut. `Harness/run.sh
 mcp` places those windows through the MCP server, as an agent would. Both need the
 Accessibility permission for the terminal they run in.
+
+## License
+
+This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a
+copy of the MPL was not distributed with this file, You can obtain one at
+<https://mozilla.org/MPL/2.0/>. See [LICENSE](LICENSE).
